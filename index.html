@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script>/* No shop selected -> show the platform landing page. Retailer links (?s=) load the shop normally. */
+if(!new URLSearchParams(location.search).get('s')){location.replace('landing.html'+location.hash);}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shop</title>
 <meta name="theme-color" content="#1D9E75" id="themeColor">
