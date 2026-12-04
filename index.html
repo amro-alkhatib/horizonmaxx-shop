@@ -8,9 +8,7 @@ if(!new URLSearchParams(location.search).get('s')){location.replace('landing.htm
 <title>Shop</title>
 <meta name="theme-color" content="#1D9E75" id="themeColor">
 <link rel="manifest" href="manifest.json" id="manifestLink">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
   :root{
     --acc:#1D9E75; --acc-d:#157a5a; --acc-soft:#1d9e751a;
@@ -278,8 +276,8 @@ if(!new URLSearchParams(location.search).get('s')){location.replace('landing.htm
   <div id="histItems"></div>
 </div></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="assets/js/firebase-app-compat.js"></script>
+<script src="assets/js/firebase-firestore-compat.js"></script>
 <script>
 const CFG={apiKey:"AIzaSyCZCEV8Gt06ySJeKPMzqt3JWE4FqdIVofQ",authDomain:"horizonmaxx-app.firebaseapp.com",projectId:"horizonmaxx-app"};
 const T={
