@@ -655,9 +655,33 @@ async function load(){
 }
 function hex2rgb(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
 function darken(rgb,f){return 'rgb('+rgb.map(v=>Math.round(v*f)).join(',')+')';}
-function buildManifest(){ try{
-   const m={name:shop.name||'Shop',short_name:(shop.name||'Shop').slice(0,12),start_url:location.pathname+location.search,display:'standalone',background_color:'#ffffff',theme_color:'#'+(shop.accent||'1D9E75'),icons:[]};
+/* Home-screen icon from the shop's own logo (or its first letter on the shop colour) — no platform branding. */
+function loadImg(src){ return new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=src; }); }
+async function makeIcon(size,logoSrc){
+  const c=document.createElement('canvas'); c.width=c.height=size; const x=c.getContext('2d');
+  x.fillStyle='#'+(shop.accent||'1D9E75'); x.fillRect(0,0,size,size);
+  const img=logoSrc?await loadImg(logoSrc):null;
+  if(img){ // logo centred inside the safe zone so Android's round mask never cuts it
+    x.fillStyle='#ffffff'; x.fillRect(0,0,size,size);
+    const pad=size*.14, box=size-2*pad, r=Math.min(box/img.width,box/img.height);
+    const w=img.width*r, h=img.height*r; x.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+  } else {
+    x.fillStyle='#ffffff'; x.font='800 '+Math.round(size*.5)+'px Inter, system-ui, sans-serif';
+    x.textAlign='center'; x.textBaseline='middle'; x.fillText((shop.name||'S').trim().slice(0,1).toUpperCase(),size/2,size/2+size*.03);
+  }
+  return c.toDataURL('image/png');
+}
+async function buildManifest(){ try{
+   const logo=shop.logo?await imgSrc(shop.logo):'';
+   const [i192,i512]=await Promise.all([makeIcon(192,logo),makeIcon(512,logo)]);
+   const base=location.origin+location.pathname;
+   const m={name:shop.name||'Shop',short_name:(shop.name||'Shop').slice(0,12),id:base+'?s='+SID,
+     start_url:base+'?s='+encodeURIComponent(SID),scope:base,display:'standalone',background_color:'#ffffff',theme_color:'#'+(shop.accent||'1D9E75'),
+     icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
    $('manifestLink').href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
+   let a=document.querySelector('link[rel="apple-touch-icon"]'); if(!a){ a=document.createElement('link'); a.rel='apple-touch-icon'; document.head.appendChild(a); } a.href=i192;
+   let f=document.querySelector('link[rel="icon"]'); if(!f){ f=document.createElement('link'); f.rel='icon'; document.head.appendChild(f); } f.href=i192;
+   let t=document.querySelector('meta[name="apple-mobile-web-app-title"]'); if(!t){ t=document.createElement('meta'); t.name='apple-mobile-web-app-title'; document.head.appendChild(t); } t.content=shop.name||'Shop';
  }catch(e){} }
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 load();
