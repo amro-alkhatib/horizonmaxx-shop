@@ -1,10 +1,12 @@
 // Storefront service worker — offline shell cache
-const V='hmx-shop-v18';
+const V='hmx-shop-v19';
 const SHELL=['./','./index.html','./landing.html','./manifest.json','./assets/fonts/fonts.css','./assets/js/firebase-app-compat.js','./assets/js/firebase-firestore-compat.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
+  // Orders and price checks (POST to the order API) always go straight to the network
+  if(e.request.method!=='GET'||u.hostname.endsWith('workers.dev')) return;
   // Never cache Firestore / Google API calls — always live
   if(u.hostname.includes('googleapis.com')||u.hostname.includes('gstatic.com')||u.hostname.includes('firebase')) return;
   // Product images: cache-first (they rarely change)
