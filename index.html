@@ -709,8 +709,9 @@ function renderWithdraw(err){ const t=T[lang], b=$('rBody'); $('rTitle').textCon
     const r=wd.receipt;
     b.innerHTML='<h3 style="margin:6px 0">✓ '+esc(t.wdOk)+'</h3><div class="ltext" lang="de"><pre style="white-space:pre-wrap;font:inherit">'+esc(receiptText(r))+'</pre></div>'
       +'<p class="onote">'+esc(r.already?t.wdAlready:t.wdOkP)+'</p>'
-      +'<div class="obtns" style="margin-top:14px"><a class="obtn p" id="wdDl" download="Widerruf-'+esc(r.code)+'.txt">'+esc(t.wdSave)+'</a></div>';
-    $('wdDl').href=URL.createObjectURL(new Blob([receiptText(r)],{type:'text/plain;charset=utf-8'}));
+      +'<div class="obtns" style="margin-top:14px"><a class="obtn p" id="wdDl" download="Widerruf-'+esc(r.code)+'.html">'+esc(t.wdSave)+'</a></div>';
+    // Saved as a small HTML page with an explicit UTF-8 charset: phone text viewers garbled umlauts in a .txt file.
+    $('wdDl').href=URL.createObjectURL(new Blob(['<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Eingangsbestätigung Widerruf #'+esc(r.code)+'</title></head><body style="font:15px/1.6 system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px"><pre style="white-space:pre-wrap;font:inherit">'+esc(receiptText(r))+'</pre></body></html>'],{type:'text/html;charset=utf-8'}));
   } }
 function wdNext(){ const t=T[lang];
   wd.name=$('wdN').value.trim(); wd.code=$('wdC').value.trim().replace(/^#/,'').toUpperCase(); wd.contact=$('wdK').value.trim(); wd.text=$('wdT').value.trim();
