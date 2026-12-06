@@ -522,7 +522,7 @@ function waText(code,lines,tot,cust,id,delivery,shipping){ const t=T[lang];
 /* Coming back from WhatsApp: ask once whether the message was really sent. */
 function waCheck(){ if(document.visibilityState!=='visible') return; let p=null; try{ p=JSON.parse(sessionStorage.getItem('waPending')||'null'); }catch(e){}
   if(p && Date.now()-p.at>1500 && Date.now()-p.at<3600000) $('wsheet').classList.add('show'); }
-function waAgain(){ let p=null; try{ p=JSON.parse(sessionStorage.getItem('waPending')||'null'); }catch(e){} if(p){ p.at=Date.now(); sessionStorage.setItem('waPending',JSON.stringify(p)); window.open(p.link,'_blank'); } $('wsheet').classList.remove('show'); }
+function waAgain(){ let p=null; try{ p=JSON.parse(sessionStorage.getItem('waPending')||'null'); }catch(e){} if(p){ p.at=Date.now(); sessionStorage.setItem('waPending',JSON.stringify(p)); goWa(p.link); } $('wsheet').classList.remove('show'); }
 function waDone(){ try{ sessionStorage.removeItem('waPending'); }catch(e){} $('wsheet').classList.remove('show'); }
 document.addEventListener('visibilitychange',waCheck);
 function orderUrl(id){ return location.origin+location.pathname+'?s='+encodeURIComponent(SID)+'&o='+encodeURIComponent(id); }
@@ -602,7 +602,10 @@ async function submitOrder(){ const t=T[lang]; if(sending) return;
  $('osheetOk').classList.add('show');
 }
 let doneLink='', doneId='';
-function okWhatsApp(){ try{ sessionStorage.setItem('waPending',JSON.stringify({link:doneLink,at:Date.now()})); }catch(e){} window.open(doneLink,'_blank'); $('osheetOk').classList.remove('show'); }
+// Open WhatsApp. Some phones (home-screen app, in-app browsers) block new windows: then go there directly.
+function goWa(link){ let w=null; try{ w=window.open(link,'_blank'); }catch(e){ w=null; } if(!w) location.href=link; }
+function okWhatsApp(){ try{ sessionStorage.setItem('waPending',JSON.stringify({link:doneLink,at:Date.now()})); }catch(e){}
+  $('osheetOk').classList.remove('show'); goWa(doneLink); }
 function okStatus(){ $('osheetOk').classList.remove('show'); openOrder(doneId); }
 
 /* ---- local order history (no login) ---- */
@@ -620,6 +623,17 @@ function openHist(){ const t=T[lang]; const os=orders();
 }
 function closeHist(){ $('hsheet').classList.remove('show'); }
 function closeSheet(id){ $(id).classList.remove('show'); }
+// Phone "back" closes the open sheet instead of leaving the shop: each opened sheet adds one history step.
+(function(){
+  let depth=0;
+  new MutationObserver(ms=>{ ms.forEach(m=>{ const el=m.target; if(!el.classList||!el.classList.contains('sheet')) return;
+    const open=el.classList.contains('show'), was=(m.oldValue||'').split(' ').includes('show');
+    if(open&&!was){ depth++; try{ history.pushState({hmxSheet:depth},''); }catch(e){} } }); })
+    .observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
+  window.addEventListener('popstate',()=>{ const open=[...document.querySelectorAll('.sheet.show')];
+    if(open.length){ const top=open[open.length-1]; if(top.id==='osheet') closeOrder(); else top.classList.remove('show'); }
+    depth=Math.max(0,depth-1); });
+})();
 
 /* ---- legal pages (spec 0002): built from the shop's own Impressum data; German is the binding language ---- */
 function L(){ return shop&&shop.legal||{}; }
@@ -715,7 +729,7 @@ function receiptText(r){ const d=new Date(r.at);
     +'\nInhalt der Erklärung: Widerruf des Vertrags über die Bestellung #'+r.code+(r.text?' – '+r.text:'')
     +'\nName: '+r.name+'\nKontakt für die Bestätigung: '+r.contact; }
 function reorder(i){ const o=orders()[i]; if(!o)return; o.lines.forEach(l=>{ if(item(l.no)){ const k=ckey(l.no,l.variant||''); cart[k]=(cart[k]||0)+l.qty; } }); save(); closeHist(); render(); openCart(); }
-function resend(i){ const o=orders()[i]; if(!o)return; window.open(waLink(orderMsg(o.lines,o.total,o.cust||getCust())),'_blank'); }
+function resend(i){ const o=orders()[i]; if(!o)return; goWa(waLink(orderMsg(o.lines,o.total,o.cust||getCust()))); }
 
 /* ---- customer order page (?s=<shop>&o=<order>) ---- */
 let ordUnsub=null, curOrder=null, ordId='', ordMsg='';
@@ -776,7 +790,7 @@ function confirmationDoc(o){ const l=L(); const d=o.createdAt&&o.createdAt.toDat
    +'<table><tr><th>Art.-Nr.</th><th>Bezeichnung</th><th class="r">Menge</th><th class="r">Einzel</th><th class="r">Summe</th></tr>'+rows+ship
    +'<tr><td></td><td><b>Gesamt</b></td><td></td><td></td><td class="r"><b>'+eur(o.total)+'</b></td></tr></table>'
    +widerrufHtml()+'</body></html>'; }
-function reopenWa(){ const o=curOrder; if(!o) return; window.open(waLink(waText(o.code||'',o.lines||[],o.total,o.customer,ordId,o.delivery,o.shipping)),'_blank'); }
+function reopenWa(){ const o=curOrder; if(!o) return; goWa(waLink(waText(o.code||'',o.lines||[],o.total,o.customer,ordId,o.delivery,o.shipping))); }
 async function decide(accept){ const t=T[lang], o=curOrder, p=o&&o.proposal; const secret=okeys()[ordId];
   if(!p||p.state!=='pending'||!secret) return;
   try{
