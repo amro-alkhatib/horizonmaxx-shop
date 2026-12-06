@@ -480,7 +480,6 @@ function openCart(){ const t=T[lang]; const keys=Object.keys(cart).filter(k=>ite
  $('waBtn').style.display=keys.length?'':'none';
  $('sheet').classList.add('show');
 }
-function closeSheet(){ $('sheet').classList.remove('show'); }
 function shipText(delivery,shipping){ const t=T[lang];
  if(delivery==='pickup') return t.dPickup;
  if(delivery==='ship') return t.coShip+': '+(shipping===0?t.shipFree:eur(shipping));
@@ -622,7 +621,8 @@ function openHist(){ const t=T[lang]; const os=orders();
  $('hsheet').classList.add('show');
 }
 function closeHist(){ $('hsheet').classList.remove('show'); }
-function closeSheet(id){ $(id).classList.remove('show'); }
+// One close function for all sheets; without an id it closes the cart (used by the cart's × and "order").
+function closeSheet(id){ $(id||'sheet').classList.remove('show'); }
 // Phone "back" closes the open sheet instead of leaving the shop: each opened sheet adds one history step.
 (function(){
   let depth=0;
