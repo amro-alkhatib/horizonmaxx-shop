@@ -486,12 +486,12 @@ function shipText(delivery,shipping){ const t=T[lang];
  return ''; }
 function orderMsg(lines,total,cust,delivery,shipping){ const t=T[lang]; const st=shipText(delivery,shipping);
  let msg=t.hello+'\n\n'+lines.map(l=>'• '+(l.no?l.no+' — ':'')+l.name+(l.variant?' ('+l.variant+')':'')+' × '+l.qty+' = '+eur(l.price*l.qty)).join('\n')
-   +(st?'\n🚚 '+st:'')+'\n\n'+t.total+': '+eur(total);
+   +(st?'\n'+(delivery==='pickup'?'🏪 ':'🚚 ')+st:'')+'\n\n'+t.total+': '+eur(total);
  if(cust){ const b=[]; if(delivery==='pickup') cust=Object.assign({},cust,{street:'',zip:'',city:'',country:'',countryName:''});
    if(cust.name)b.push('👤 '+cust.name); if(cust.phone)b.push('📞 '+cust.phone);
    const addr=[cust.street,[cust.zip,cust.city].filter(Boolean).join(' '),cust.countryName||cust.country].filter(Boolean).join(', ');
    if(addr)b.push('📍 '+addr); if(cust.note)b.push('📝 '+cust.note);
-   if(b.length) msg+='\n\n——\n'+t.coDetails+':\n'+b.join('\n'); }
+   if(b.length) msg+='\n\n——\n'+(delivery==='pickup'?t.coTitle:t.coDetails)+':\n'+b.join('\n'); }
  return msg+'\n\n'+t.thanks; }
 function waLink(msg){ const num=(shop.whatsapp||'').replace(/\D/g,''); return (num?'https://wa.me/'+num:'https://wa.me/')+'?text='+encodeURIComponent(msg); }
 // Country list (ISO codes); names are localized at runtime via Intl.DisplayNames.
