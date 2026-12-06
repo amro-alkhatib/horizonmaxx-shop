@@ -771,7 +771,7 @@ function renderOrder(){ const t=T[lang], o=curOrder;
     '<div class="ocard"><div class="ohead"><span class="odate">'+(i===0?t.oOriginal:'#'+i)+'</span><span class="ototal">'+eur(v.total)+'</span></div>'
     +(v.lines||[]).map(l=>'<div class="oline">'+lineText(l)+'</div>').join('')+'</div>').join(''); }
   // The order confirmation with the withdrawal notice, to keep (the shop also sends it after confirming).
-  if(st!=='waiting'&&legalOk()) h+='<div class="obtns" style="margin-top:16px"><a class="obtn s" id="oConf" download="Auftragsbestaetigung_'+esc(o.code||'')+'_v'+((o.history||[]).length+1)+'.html">'+esc(t.oConfDl)+'</a></div>';
+  if(st!=='waiting'&&legalOk()) h+='<div class="obtns" style="margin-top:16px"><a class="obtn s" id="oConf" download="Auftragsbestaetigung_'+esc(o.code||'')+'_v'+((o.history||[]).length+(o.rev||0)+1)+'.html">'+esc(t.oConfDl)+'</a></div>';
   // Online withdrawal from the order page (§ 356a BGB); once withdrawn, show when it arrived.
   if(o.withdrawal){ const wa=o.withdrawal.at&&o.withdrawal.at.toDate?o.withdrawal.at.toDate():null;
     h+='<div class="omsg">↩️ '+esc(t.wdOk)+(wa?' · '+esc(wa.toLocaleString('de-DE',{timeZone:'Europe/Berlin'})):'')+'</div>'; }
@@ -781,7 +781,7 @@ function renderOrder(){ const t=T[lang], o=curOrder;
 // A self-contained confirmation document (German): seller as in the Impressum, the order, shipping, total, version,
 // and the withdrawal notice with the model form.
 function confirmationDoc(o){ const l=L(); const d=o.createdAt&&o.createdAt.toDate?o.createdAt.toDate():null;
-  const v=(o.history||[]).length+1; const c=o.customer||{};
+  const v=(o.history||[]).length+(o.rev||0)+1; const c=o.customer||{};
   const rows=(o.lines||[]).map(x=>'<tr><td>'+esc(x.no||'')+'</td><td>'+esc(x.name||'')+(x.variant?' ('+esc(x.variant)+')':'')+'</td><td style="text-align:right">'+esc(String(x.qty))+'</td><td style="text-align:right">'+eur(x.price)+'</td><td style="text-align:right">'+eur(x.price*x.qty)+'</td></tr>').join('');
   const ship=o.delivery==='ship'?'<tr><td></td><td>Versand</td><td></td><td></td><td style="text-align:right">'+eur(o.shipping||0)+'</td></tr>':(o.delivery==='pickup'?'<tr><td></td><td>Abholung im Laden</td><td></td><td></td><td></td></tr>':'');
   return '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Auftragsbestätigung #'+esc(o.code||'')+'</title>'
