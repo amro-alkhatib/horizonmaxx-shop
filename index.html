@@ -171,7 +171,8 @@ if(!new URLSearchParams(location.search).get('s')){location.replace('landing.htm
   .osec{font-size:13px;font-weight:700;margin:14px 0 6px}
   .lfoot{margin:28px 0 90px;padding-top:16px;border-top:1px solid var(--line);text-align:center;font-size:12.5px;color:var(--ink2)}
   .lfoot a{color:var(--ink2);margin:0 7px;cursor:pointer;text-decoration:underline}
-  .lfoot .wdb{display:inline-block;margin:12px auto 4px;border:2px solid var(--ink);border-radius:12px;padding:10px 18px;font:inherit;font-size:14px;font-weight:800;color:var(--ink);background:var(--bg);cursor:pointer}
+  /* Withdrawal button (§ 356a BGB): small and calm, but on its own line and in body-text contrast, so it stands apart from the grey legal links. */
+  .wdb{display:inline-block;margin:0 0 12px;border:1px solid var(--ink);border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);background:transparent;cursor:pointer}
   .ltext{direction:ltr;text-align:left;font-size:13.5px;line-height:1.55;color:var(--ink)}
   .ltext h3{font-size:14.5px;margin:16px 0 4px}.ltext p{margin:6px 0}
   .ltext .stand{color:var(--ink2);font-size:12px;margin-top:14px}
@@ -774,7 +775,7 @@ function renderOrder(){ const t=T[lang], o=curOrder;
   // Online withdrawal from the order page (§ 356a BGB); once withdrawn, show when it arrived.
   if(o.withdrawal){ const wa=o.withdrawal.at&&o.withdrawal.at.toDate?o.withdrawal.at.toDate():null;
     h+='<div class="omsg">↩️ '+esc(t.wdOk)+(wa?' · '+esc(wa.toLocaleString('de-DE',{timeZone:'Europe/Berlin'})):'')+'</div>'; }
-  else if(st!=='waiting') h+='<div class="obtns" style="margin-top:16px"><button class="obtn s" onclick="openWithdraw(ordId,curOrder.code)">'+esc(t.wdBtn)+'</button></div>';
+  else if(st!=='waiting') h+='<div style="margin-top:18px;text-align:center"><button class="wdb" onclick="openWithdraw(ordId,curOrder.code)">'+esc(t.wdBtn)+'</button></div>';
   $('oBody').innerHTML=h;
   if($('oConf')) $('oConf').href=URL.createObjectURL(new Blob([confirmationDoc(o)],{type:'text/html;charset=utf-8'})); }
 // A self-contained confirmation document (German): seller as in the Impressum, the order, shipping, total, version,
